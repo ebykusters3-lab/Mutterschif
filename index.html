@@ -2,214 +2,179 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<title>Das Mutterschiff – Universal Browser</title>
+<title>Das Mutter Schiff – Browser</title>
 <style>
-  body {
-    margin: 0;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: #0a0a0a;
-    color: #f5f5f5;
-  }
-  #topbar {
-    display: flex;
-    align-items: center;
-    padding: 8px;
-    background: #111;
-    border-bottom: 1px solid #333;
-    gap: 8px;
-  }
-  #url {
-    flex: 1;
-    padding: 8px;
-    border-radius: 6px;
-    border: 1px solid #333;
-    outline: none;
-    background: #181818;
-    color: #f5f5f5;
-  }
-  button {
-    padding: 6px 10px;
-    background: #181818;
-    color: #f5f5f5;
-    border: 1px solid #333;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 13px;
-  }
-  button:hover {
-    background: #262626;
-  }
-  #tabs {
-    display: flex;
-    background: #111;
-    border-bottom: 1px solid #333;
-    overflow-x: auto;
-    white-space: nowrap;
-  }
-  .tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 14px;
-    cursor: pointer;
-    background: #181818;
-    margin-right: 4px;
-    border-radius: 6px 6px 0 0;
-    font-size: 13px;
-  }
-  .tab.active {
-    background: #2b2b2b;
-    font-weight: 600;
-  }
-  .tab span.close {
-    font-size: 12px;
-    opacity: 0.7;
-    cursor: pointer;
-  }
-  .tab span.close:hover {
-    opacity: 1;
-  }
-  iframe {
-    width: 100%;
-    height: calc(100vh - 90px);
-    border: none;
-    background: #000;
-  }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: radial-gradient(circle at top, #1b2735 0, #090a0f 55%);
+        color: #e0f7ff;
+    }
+    #topbar {
+        display: flex;
+        align-items: center;
+        padding: 10px;
+        background: rgba(5, 10, 20, 0.95);
+        border-bottom: 1px solid #1f3b4d;
+        gap: 8px;
+        backdrop-filter: blur(8px);
+    }
+    #logo {
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        font-size: 14px;
+        color: #4ec9b0;
+        padding-right: 10px;
+        border-right: 1px solid #1f3b4d;
+        text-transform: uppercase;
+    }
+    #url {
+        flex: 1;
+        padding: 8px 10px;
+        border-radius: 999px;
+        border: 1px solid #1f3b4d;
+        outline: none;
+        background: #050910;
+        color: #e0f7ff;
+        font-size: 14px;
+    }
+    button {
+        padding: 7px 11px;
+        background: #0b1620;
+        color: #e0f7ff;
+        border: 1px solid #1f3b4d;
+        border-radius: 999px;
+        cursor: pointer;
+        font-size: 13px;
+    }
+    button:hover {
+        background: #122233;
+    }
+    #tabs {
+        display: flex;
+        background: rgba(5, 10, 20, 0.95);
+        border-bottom: 1px solid #1f3b4d;
+        overflow-x: auto;
+        white-space: nowrap;
+        padding: 4px 6px;
+        gap: 4px;
+    }
+    .tab {
+        padding: 6px 14px;
+        cursor: pointer;
+        background: #050910;
+        border-radius: 999px;
+        border: 1px solid #1f3b4d;
+        font-size: 12px;
+        opacity: 0.7;
+    }
+    .tab.active {
+        background: linear-gradient(90deg, #4ec9b0, #2b88d8);
+        color: #050910;
+        border-color: #4ec9b0;
+        opacity: 1;
+        font-weight: 600;
+    }
+    iframe {
+        width: 100%;
+        height: calc(100vh - 110px);
+        border: none;
+        background: #050910;
+    }
 </style>
 </head>
 <body>
 
 <div id="topbar">
-  <button onclick="goBack()">←</button>
-  <button onclick="goForward()">→</button>
-  <input id="url" type="text" placeholder="URL oder Suchbegriff eingeben…" />
-  <button onclick="loadSite()">Go</button>
-  <button onclick="newTab()">+ Tab</button>
+    <div id="logo">🛸 DAS MUTTER SCHIFF</div>
+    <button onclick="goBack()">←</button>
+    <button onclick="goForward()">→</button>
+    <input id="url" type="text" placeholder="Ziel eingeben oder suchen…" />
+    <button onclick="loadSite()">Go</button>
+    <button onclick="newTab()">+ Tab</button>
 </div>
 
 <div id="tabs"></div>
 
-<iframe id="view"></iframe>
+<iframe id="view" src="start.html"></iframe>
 
 <script>
-  const HOME_URL = "https://www.google.com";
-  let tabs = [];
-  let currentTab = 0;
+    let tabs = [];
+    let currentTab = 0;
 
-  function ensureTabExists() {
-    if (tabs.length === 0) {
-      tabs.push({ url: HOME_URL, title: "Start" });
-      currentTab = 0;
-    }
-  }
-
-  function renderTabs() {
-    ensureTabExists();
-    const tabBar = document.getElementById("tabs");
-    tabBar.innerHTML = "";
-    tabs.forEach((tab, index) => {
-      const t = document.createElement("div");
-      t.className = "tab" + (index === currentTab ? " active" : "");
-      const titleSpan = document.createElement("span");
-      titleSpan.textContent = tab.title || "Tab " + (index + 1);
-      t.appendChild(titleSpan);
-
-      const closeSpan = document.createElement("span");
-      closeSpan.textContent = "×";
-      closeSpan.className = "close";
-      closeSpan.onclick = (e) => {
-        e.stopPropagation();
-        closeTab(index);
-      };
-      t.appendChild(closeSpan);
-
-      t.onclick = () => switchTab(index);
-      tabBar.appendChild(t);
-    });
-  }
-
-  function newTab(url = HOME_URL) {
-    tabs.push({ url, title: "Neuer Tab" });
-    currentTab = tabs.length - 1;
-    updateView();
-    renderTabs();
-  }
-
-  function closeTab(index) {
-    if (tabs.length === 1) {
-      // Letzter Tab -> neu auf Start
-      tabs[0] = { url: HOME_URL, title: "Start" };
-      currentTab = 0;
-    } else {
-      tabs.splice(index, 1);
-      if (currentTab >= tabs.length) currentTab = tabs.length - 1;
-    }
-    updateView();
-    renderTabs();
-  }
-
-  function switchTab(index) {
-    currentTab = index;
-    updateView();
-    renderTabs();
-  }
-
-  function normalizeInput(input) {
-    input = input.trim();
-    if (!input) return HOME_URL;
-
-    // Wenn Leerzeichen drin sind → Suchbegriff
-    if (input.includes(" ")) {
-      const q = encodeURIComponent(input);
-      return "https://www.google.com/search?q=" + q;
+    function renderTabs() {
+        const tabBar = document.getElementById("tabs");
+        tabBar.innerHTML = "";
+        tabs.forEach((tab, index) => {
+            const t = document.createElement("div");
+            t.className = "tab" + (index === currentTab ? " active" : "");
+            t.innerText = tab.title;
+            t.onclick = () => switchTab(index);
+            tabBar.appendChild(t);
+        });
     }
 
-    // Wenn keine Protokoll-Angabe → https:// ergänzen
-    if (!input.startsWith("http://") && !input.startsWith("https://")) {
-      return "https://" + input;
+    function newTab(url = "start.html", title = "Start") {
+        tabs.push({ url, title });
+        currentTab = tabs.length - 1;
+        updateView();
+        renderTabs();
     }
-    return input;
-  }
 
-  function updateView() {
-    ensureTabExists();
-    const view = document.getElementById("view");
-    view.src = tabs[currentTab].url;
-    document.getElementById("url").value = tabs[currentTab].url;
-  }
-
-  function loadSite() {
-    ensureTabExists();
-    let input = document.getElementById("url").value;
-    const url = normalizeInput(input);
-    tabs[currentTab].url = url;
-    tabs[currentTab].title = url.replace(/^https?:\/\//, "").slice(0, 16) || "Tab";
-    updateView();
-    renderTabs();
-  }
-
-  function goBack() {
-    try {
-      document.getElementById("view").contentWindow.history.back();
-    } catch (e) {
-      console.warn("Back not available");
+    function switchTab(index) {
+        currentTab = index;
+        updateView();
+        renderTabs();
     }
-  }
 
-  function goForward() {
-    try {
-      document.getElementById("view").contentWindow.history.forward();
-    } catch (e) {
-      console.warn("Forward not available");
+    function updateView() {
+        const view = document.getElementById("view");
+        view.src = tabs[currentTab].url;
+        document.getElementById("url").value = tabs[currentTab].url;
     }
-  }
 
-  document.getElementById("url").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") loadSite();
-  });
+    function normalizeUrl(input) {
+        let url = input.trim();
+        if (url === "") return null;
 
-  // Start mit einem Tab
-  newTab(HOME_URL);
+        // Suchbegriff → DuckDuckGo
+        if (!url.includes(".") && !url.startsWith("http")) {
+            return "https://duckduckgo.com/?q=" + encodeURIComponent(url);
+        }
+
+        // https:// automatisch ergänzen
+        if (!url.startsWith("http")) {
+            url = "https://" + url;
+        }
+
+        return url;
+    }
+
+    function loadSite() {
+        const input = document.getElementById("url").value;
+        const url = normalizeUrl(input);
+        if (!url) return;
+
+        tabs[currentTab].url = url;
+        tabs[currentTab].title = url.replace("https://", "").replace("http://", "").slice(0, 16);
+        updateView();
+        renderTabs();
+    }
+
+    function goBack() {
+        try {
+            document.getElementById("view").contentWindow.history.back();
+        } catch (e) {}
+    }
+
+    function goForward() {
+        try {
+            document.getElementById("view").contentWindow.history.forward();
+        } catch (e) {}
+    }
+
+    newTab();
 </script>
 
 </body>
